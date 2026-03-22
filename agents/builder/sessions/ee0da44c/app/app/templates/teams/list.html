@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My Teams - Team Manager{% endblock %}
+{% block content %}
+<hgroup>
+    <h2>My Teams</h2>
+    <p>You have {{ teams | length }} team{{ 's' if teams | length != 1 else '' }}.</p>
+</hgroup>
+<a href="{{ url_for('teams.create_team') }}" role="button">Create New Team</a>
+{% if teams %}
+    <figure>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Members</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in teams %}
+                <tr>
+                    <td><a href="{{ url_for('teams.detail', team_id=team.id) }}">{{ team.name }}</a></td>
+                    <td>{{ team.description[:80] }}{{ '...' if team.description|length > 80 else '' }}</td>
+                    <td>{{ team.members.count() }}</td>
+                    <td>{{ team.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <div class="actions">
+                            <a href="{{ url_for('teams.edit_team', team_id=team.id) }}">Edit</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </figure>
+{% else %}
+    <p>No teams yet. Create your first team to get started!</p>
+{% endif %}
+{% endblock %}

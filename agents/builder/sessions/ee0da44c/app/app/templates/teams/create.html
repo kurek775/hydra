@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Create Team - Team Manager{% endblock %}
+{% block content %}
+<article>
+    <h2>Create Team</h2>
+    <form method="POST" action="{{ url_for('teams.create_team') }}">
+        {{ form.hidden_tag() }}
+        <label for="name">
+            {{ form.name.label.text }}
+            {{ form.name(placeholder="Team name") }}
+            {% for error in form.name.errors %}
+                <small class="flash-error">{{ error }}</small>
+            {% endfor %}
+        </label>
+        <label for="description">
+            {{ form.description.label.text }}
+            {{ form.description(placeholder="Optional description") }}
+            {% for error in form.description.errors %}
+                <small class="flash-error">{{ error }}</small>
+            {% endfor %}
+        </label>
+        {{ form.submit() }}
+    </form>
+    <a href="{{ url_for('teams.list_teams') }}">Back to teams</a>
+</article>
+{% endblock %}

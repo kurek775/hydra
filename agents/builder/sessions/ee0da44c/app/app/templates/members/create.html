@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Add Member to {{ team.name }} - Team Manager{% endblock %}
+{% block content %}
+<article>
+    <h2>Add Member to {{ team.name }}</h2>
+    <form method="POST" action="{{ url_for('members.add_member', team_id=team.id) }}">
+        {{ form.hidden_tag() }}
+        <label for="name">
+            {{ form.name.label.text }}
+            {{ form.name(placeholder="Member name") }}
+            {% for error in form.name.errors %}
+                <small class="flash-error">{{ error }}</small>
+            {% endfor %}
+        </label>
+        <label for="email">
+            {{ form.email.label.text }}
+            {{ form.email(placeholder="member@example.com", type="email") }}
+            {% for error in form.email.errors %}
+                <small class="flash-error">{{ error }}</small>
+            {% endfor %}
+        </label>
+        <label for="role">
+            {{ form.role.label.text }}
+            {{ form.role(placeholder="e.g. Developer, Designer, Manager") }}
+            {% for error in form.role.errors %}
+                <small class="flash-error">{{ error }}</small>
+            {% endfor %}
+        </label>
+        {{ form.submit() }}
+    </form>
+    <a href="{{ url_for('teams.detail', team_id=team.id) }}">Back to team</a>
+</article>
+{% endblock %}

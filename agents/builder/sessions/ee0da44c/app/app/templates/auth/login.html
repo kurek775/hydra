@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Login - Team Manager{% endblock %}
+{% block content %}
+<article>
+    <h2>Log In</h2>
+    <form method="POST" action="{{ url_for('auth.login') }}">
+        {{ form.hidden_tag() }}
+        <label for="username">
+            {{ form.username.label.text }}
+            {{ form.username(placeholder="Your username") }}
+            {% for error in form.username.errors %}
+                <small class="flash-error">{{ error }}</small>
+            {% endfor %}
+        </label>
+        <label for="password">
+            {{ form.password.label.text }}
+            {{ form.password(placeholder="Your password") }}
+            {% for error in form.password.errors %}
+                <small class="flash-error">{{ error }}</small>
+            {% endfor %}
+        </label>
+        {{ form.submit() }}
+    </form>
+    <p>Don't have an account? <a href="{{ url_for('auth.register') }}">Register</a></p>
+</article>
+{% endblock %}

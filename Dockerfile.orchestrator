@@ -1,0 +1,35 @@
+FROM python:3.12-slim
+
+# Install Node.js 20 for Claude Code CLI
+RUN apt-get update && apt-get install -y curl gnupg && \
+    mkdir -p /etc/apt/keyrings && \
+    curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg && \
+    echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_20.x nodistro main" > /etc/apt/sources.list.d/nodesource.list && \
+    apt-get update && apt-get install -y nodejs && \
+    rm -rf /var/lib/apt/lists/*
+
+# Install Claude Code CLI
+RUN npm install -g @anthropic-ai/claude-code
+
+WORKDIR /app
+
+# Install Python dependencies
+COPY web/requirements.txt /app/web/requirements.txt
+RUN pip install --no-cache-dir -r /app/web/requirements.txt
+
+# Copy application code
+COPY orchestrator.py /app/orchestrator.py
+COPY web/__init__.py /app/web/__init__.py
+COPY web/server.py /app/web/server.py
+COPY agents/ /app/agents/
+
+# Create non-root user (claude CLI blocks --dangerously-skip-permissions as root)
+RUN useradd -m hydra && \
+    mkdir -p /app/sessions /home/hydra/.claude && \
+    chown -R hydra:hydra /app /home/hydra
+
+USER hydra
+
+EXPOSE 8000
+
+CMD ["uvicorn", "web.server:app", "--host", "0.0.0.0", "--port", "8000"]

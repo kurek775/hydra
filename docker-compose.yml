@@ -1,0 +1,41 @@
+networks:
+  hydra-net:
+    driver: bridge
+  destroyer-net:
+    driver: bridge
+    internal: true          # no internet egress
+
+services:
+  orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile.orchestrator
+    volumes:
+      - ./sessions:/app/sessions
+      - ./agents:/app/agents
+      - ${HOME}/.claude:/home/hydra/.claude:ro       # share claude data
+      - ${HOME}/.claude.json:/home/hydra/.claude.json:ro  # share claude config
+    ports:
+      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8080:8080"    # auto-served built app
+    networks:
+      - hydra-net
+    environment:
+      - HYDRA_MAX_CYCLES=5
+      - HYDRA_APP_PORT=8080
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - orchestrator
+    networks:
+      - hydra-net
+
+  # App container is provisioned dynamically by the orchestrator
+  # after the builder finishes. It joins destroyer-net only.
+  # The orchestrator writes the app container's internal IP
+  # into the destroyer's inbox file.

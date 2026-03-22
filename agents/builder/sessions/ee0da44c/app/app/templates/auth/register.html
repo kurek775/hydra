@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Register - Team Manager{% endblock %}
+{% block content %}
+<article>
+    <h2>Register</h2>
+    <form method="POST" action="{{ url_for('auth.register') }}">
+        {{ form.hidden_tag() }}
+        <label for="username">
+            {{ form.username.label.text }}
+            {{ form.username(placeholder="Choose a username") }}
+            {% for error in form.username.errors %}
+                <small class="flash-error">{{ error }}</small>
+            {% endfor %}
+        </label>
+        <label for="email">
+            {{ form.email.label.text }}
+            {{ form.email(placeholder="your@email.com", type="email") }}
+            {% for error in form.email.errors %}
+                <small class="flash-error">{{ error }}</small>
+            {% endfor %}
+        </label>
+        <label for="password">
+            {{ form.password.label.text }}
+            {{ form.password(placeholder="Min 8 characters") }}
+            {% for error in form.password.errors %}
+                <small class="flash-error">{{ error }}</small>
+            {% endfor %}
+        </label>
+        <label for="confirm_password">
+            {{ form.confirm_password.label.text }}
+            {{ form.confirm_password(placeholder="Repeat your password") }}
+            {% for error in form.confirm_password.errors %}
+                <small class="flash-error">{{ error }}</small>
+            {% endfor %}
+        </label>
+        {{ form.submit() }}
+    </form>
+    <p>Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</article>
+{% endblock %}
